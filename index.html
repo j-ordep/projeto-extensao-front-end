@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142842">
+  <meta name="description" content="Inscrições para as atividades da Escola Carioca.">
+  <title>Escola Carioca | Inscrições em atividades</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/vue.global.prod.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body class="min-h-screen bg-paper text-ink">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div id="app" v-cloak>
+    <header class="bg-white">
+      <div class="shell flex flex-wrap items-center justify-between gap-3 py-4">
+        <a class="flex items-center gap-3 font-extrabold" href="#inicio">
+          <img src="icons/icon-192.png" width="42" height="42" alt="">
+          Escola Carioca
+        </a>
+        <button class="nav-toggle rounded-lg border border-ink px-3 py-2 font-bold md:hidden"
+          type="button" :aria-expanded="menuAberto" aria-controls="menu-principal"
+          @click="menuAberto = !menuAberto">Menu</button>
+        <nav id="menu-principal" aria-label="Navegação principal" class="w-full md:w-auto"
+          :class="menuAberto ? 'block' : 'hidden md:block'"
+          @keydown.esc="menuAberto = false">
+          <ul class="flex flex-col gap-1 font-bold md:flex-row md:items-center md:gap-6">
+            <li><a class="nav-link" href="#inicio" @click="menuAberto = false">Início</a></li>
+            <li><a class="nav-link" href="#inscricao" @click="menuAberto = false">Inscrição</a></li>
+            <li><a class="nav-link" href="#lista" @click="menuAberto = false">Inscritos</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <section class="hero bg-ink text-white" id="inicio" aria-labelledby="titulo">
+        <div class="shell grid items-center gap-8 py-9 md:grid-cols-2 md:gap-12 md:py-12">
+          <div>
+            <p class="mb-4 text-sm font-bold text-sun">Atividades escolares</p>
+            <h1 id="titulo" class="hero-title font-extrabold">Inscreva-se nas atividades da escola.</h1>
+            <p class="my-5 max-w-md text-base leading-relaxed text-mist">Registre sua participação nas atividades da Escola Carioca e acompanhe a lista de inscritos.</p>
+            <a href="#inscricao" class="primary inline-flex items-center gap-3">Fazer inscrição <span aria-hidden="true">↓</span></a>
+            <button v-if="conviteInstalacao" class="install mt-3 block text-sm font-bold underline" type="button" @click="instalar">Instalar aplicativo</button>
+          </div>
+          <figure class="hero-art">
+            <img src="img/escola.jpg" width="1280" height="720" alt="Ilustração de estudantes subindo uma escadaria feita de livros em direção à escola.">
+          </figure>
+        </div>
+      </section>
+      <div class="shell py-8 md:py-10">
+        <div v-if="!conectado" class="offline mb-4 rounded-lg px-4 py-3 text-sm font-bold" role="status">Modo offline. As inscrições são salvas neste aparelho.</div>
+        <div class="grid items-start gap-5 md:grid-cols-2">
+          <section id="inscricao" class="panel" aria-labelledby="titulo-inscricao">
+            <h2 id="titulo-inscricao" class="mb-2 text-2xl font-extrabold">Nova inscrição</h2>
+            <p class="mb-5 text-sm text-dim">Informe o nome do aluno e a turma.</p>
+            <form class="grid gap-4" @submit.prevent="adicionarInscrito">
+              <div>
+                <label for="nome" class="field-label">Nome do aluno</label>
+                <input id="nome" class="field" v-model.trim="form.nome" required maxlength="100" autocomplete="off" placeholder="Ex.: Ana Ribeiro">
+              </div>
+              <div>
+                <label for="turma" class="field-label">Turma</label>
+                <input id="turma" class="field" v-model.trim="form.turma" required maxlength="40" placeholder="Ex.: 2º ano A">
+              </div>
+              <button type="submit" class="primary justify-self-start">Adicionar inscrição</button>
+            </form>
+            <p v-if="mensagem" class="mt-3 text-sm font-bold" role="status">{{ mensagem }}</p>
+          </section>
+          <section id="lista" class="panel" aria-labelledby="titulo-lista">
+            <h2 id="titulo-lista" class="mb-2 text-2xl font-extrabold">Inscritos</h2>
+            <p class="mb-5 text-sm text-dim">Participantes registrados neste aparelho.</p>
+            <p v-if="!inscritos.length" class="empty-note rounded-lg px-4 py-4 text-sm">Nenhuma inscrição por enquanto.</p>
+            <ul v-else class="divide-y divide-line">
+              <li v-for="inscrito in inscritos" :key="inscrito.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div class="min-w-0 break-words">
+                  <p class="font-bold">{{ inscrito.nome }}</p>
+                  <p class="text-sm text-dim">{{ inscrito.turma }}</p>
+                </div>
+                <button class="remove px-2 py-2 text-sm font-bold" type="button"
+                  :aria-label="'Remover inscrição de ' + inscrito.nome" @click="removerInscrito(inscrito.id)">Remover</button>
+              </li>
+            </ul>
+            <p class="mt-4 border-t border-line pt-4 font-bold" role="status">Total de inscritos: <strong>{{ inscritos.length }}</strong></p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="border-t border-line bg-white">
+      <div class="shell flex flex-wrap justify-between gap-2 py-5 text-sm text-dim">
+        <p class="font-bold text-ink">Escola Carioca</p>
+        <p>Projeto de Extensão em Web Front-end · UniCarioca</p>
+      </div>
+    </footer>
+  </div>
+  <noscript>Ative o JavaScript para usar o formulário de inscrições.</noscript>
+</body>
+</html>
